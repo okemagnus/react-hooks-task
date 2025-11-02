@@ -1,35 +1,71 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from "react";
+import TaskForm from "./TaskForm";
+import useTasks from "./UseTasks";
+import { ThemeProvider } from "./ThemeContext";
+import ThemeToggleButton from "./ToggleButton";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+function AppContent() {
+  const { tasks, addTask, toggleTaskDone, deleteTask } = useTasks();
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="app">
+      <header className="app-header">
+        <h1 className="app-title">📝 Task Manager</h1>
+        <ThemeToggleButton />
+      </header>
+
+      <main className="main-content">
+        <TaskForm onAddTask={addTask} />
+
+        <div className="task-section">
+          <h2>Your Tasks</h2>
+          {tasks.length === 0 ? (
+            <p className="empty-state">No tasks yet — add one above!</p>
+          ) : (
+            <div className="task-list">
+              {tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className={`task-card ${task.completed ? "completed" : ""}`}
+                >
+                  <div className="task-info">
+                    <h3>{task.title}</h3>
+                    <p>{task.description}</p>
+                    <span className={`priority ${task.priority.toLowerCase()}`}>
+                      {task.priority}
+                    </span>
+                  </div>
+                  <div className="task-actions">
+                    <button
+                      onClick={() => toggleTaskDone(task.id)}
+                      className="done-btn"
+                    >
+                      {task.completed ? "Undo" : "Mark Done"}
+                    </button>
+                    <button
+                      onClick={() => deleteTask(task.id)}
+                      className="delete-btn"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
 }
 
-export default App
+function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+}
+
+export default App;
